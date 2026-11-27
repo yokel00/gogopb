@@ -1,11 +1,13 @@
 module github.com/cosmos/gogoproto
 
-go 1.23.2
+go 1.26
 
 require (
+	github.com/cespare/xxhash/v2 v2.2.0
 	github.com/golang/protobuf v1.5.4
 	github.com/google/go-cmp v0.7.0
 	github.com/tendermint/go-amino v0.16.0
+	github.com/twmb/murmur3 v1.2.2
 	google.golang.org/grpc v1.62.1
 	google.golang.org/protobuf v1.36.10
 )

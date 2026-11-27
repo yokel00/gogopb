@@ -67,6 +67,8 @@ import (
 	descriptor "github.com/cosmos/gogoproto/protoc-gen-gogo/descriptor"
 	"github.com/cosmos/gogoproto/protoc-gen-gogo/generator/internal/remap"
 	plugin "github.com/cosmos/gogoproto/protoc-gen-gogo/plugin"
+	"github.com/cespare/xxhash/v2"
+	"github.com/twmb/murmur3"
 )
 
 // generatedCodeVersion indicates a version of the generated code.
@@ -2708,6 +2710,22 @@ func (g *Generator) generateCommonMethods(mc *msgCtx) {
 		g.P("func (m *", mc.goName, ") String() string { return ", g.Pkg["proto"], ".CompactTextString(m) }")
 	}
 	g.P("func (*", mc.goName, ") ProtoMessage() {}")
+	// patch: msgid —— 编译期定死消息 ID，运行期零反射零哈希（antx skeleton 契约）。
+	// MsgName 与 protov2 Descriptor().FullName() 同基准（proto 命名，嵌套消息沿 parent 链）。
+	pkgName := g.file.FileDescriptorProto.GetPackage()
+	protoName := mc.message.GetName()
+	for m := mc.message.parent; m != nil; m = m.parent {
+		protoName = m.GetName() + "." + protoName
+	}
+	if pkgName != "" {
+		protoName = pkgName + "." + protoName
+	}
+	g.P("// MsgName 返回 proto 全名，代替 reflect/ProtoReflect 取名")
+	g.P("func (m *", mc.goName, ") MsgName() string { return ", strconv.Quote(protoName), " }")
+	g.P("// MsgId32 返回 murmur3(MsgName)，编译期定死；若全局 ID 冲突，用 MsgId64 区分")
+	g.P("func (m *", mc.goName, ") MsgId32() uint32 { return ", murmur3.Sum32([]byte(protoName)), " }")
+	g.P("// MsgId64 返回 xxhash(MsgName)，编译期定死，64 位兜底")
+	g.P("func (m *", mc.goName, ") MsgId64() uint64 { return ", xxhash.Sum64([]byte(protoName)), " }")
 	var indexes []string
 	for m := mc.message; m != nil; m = m.parent {
 		indexes = append([]string{strconv.Itoa(m.index)}, indexes...)
