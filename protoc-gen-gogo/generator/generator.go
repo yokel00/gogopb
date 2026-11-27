@@ -2726,6 +2726,10 @@ func (g *Generator) generateCommonMethods(mc *msgCtx) {
 	g.P("func (m *", mc.goName, ") MsgId32() uint32 { return ", murmur3.Sum32([]byte(protoName)), " }")
 	g.P("// MsgId64 返回 xxhash(MsgName)，编译期定死，64 位兜底")
 	g.P("func (m *", mc.goName, ") MsgId64() uint64 { return ", xxhash.Sum64([]byte(protoName)), " }")
+	g.P("// New 返回 gogo proto.Message 接口类型（供消息契约接口使用）")
+	g.P("func (m *", mc.goName, ") New() ", g.Pkg["proto"], ".Message { return &", mc.goName, "{} }")
+	g.P("// NewMsg 返回具体指针类型（强类型场景直用，免断言）")
+	g.P("func (m *", mc.goName, ") NewMsg() *", mc.goName, " { return &", mc.goName, "{} }")
 	var indexes []string
 	for m := mc.message; m != nil; m = m.parent {
 		indexes = append([]string{strconv.Itoa(m.index)}, indexes...)

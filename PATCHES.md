@@ -17,7 +17,13 @@
    - 用途：antx skeleton 的消息路由 ID 零反射零哈希；编解码走 gogo 生成的
      Marshal/Unmarshal 直生成代码；
    - 新增依赖：twmb/murmur3、cespare/xxhash/v2。
-2. `patch: install-v2 make target`（Makefile）
+2. `patch: fix printAtom for int32/uint32/int64/uint64`（generator.go）
+   - `g.P` 支持 int 系数值打印（上游只处理 int）。
+3. `patch: generate New/NewMsg constructors`（generator.go）
+   - 注入 `New() proto.Message`（接口返回，供消息契约接口）与
+     `NewMsg() *T`（强类型直用）；配合 antx skeleton 消除每条消息
+     一次的 reflect.New（bench：18.9ns/48B → 0.27ns/0B）。
+4. `patch: add install-v2 make target with -v2 suffix`（Makefile）
    - `make install-v2` 将全部 protoc-gen-* 插件以 `-v2` 后缀安装到
      GOPATH/bin（如 protoc-gen-gogofast-v2），不覆盖本地已有的官方
      命名二进制；protoc 调用：`--gogofast-v2_out=...`。
