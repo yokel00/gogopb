@@ -62,12 +62,12 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/cespare/xxhash/v2"
 	"github.com/cosmos/gogoproto/gogoproto"
 	"github.com/cosmos/gogoproto/proto"
 	descriptor "github.com/cosmos/gogoproto/protoc-gen-gogo/descriptor"
 	"github.com/cosmos/gogoproto/protoc-gen-gogo/generator/internal/remap"
 	plugin "github.com/cosmos/gogoproto/protoc-gen-gogo/plugin"
-	"github.com/cespare/xxhash/v2"
 	"github.com/twmb/murmur3"
 )
 
@@ -1081,7 +1081,7 @@ func (g *Generator) printAtom(v interface{}) {
 		fmt.Fprint(g, v)
 	case *bool:
 		fmt.Fprint(g, *v)
-	case int:
+	case int, int32, uint32, int64, uint64:
 		fmt.Fprint(g, v)
 	case *int32:
 		fmt.Fprint(g, *v)
