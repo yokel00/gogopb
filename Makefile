@@ -59,6 +59,21 @@ install:
 	go install ./protoc-gen-gocosmos
 	go install ./gogoreplace
 
+# patch: install-v2 —— 本 fork 专用插件加 -v2 后缀，不覆盖
+# $GOBIN 里已有的 protoc-gen-* 二进制。protoc 调用形如：
+#   protoc --plugin=protoc-gen-gogofast-v2 --gogofast-v2_out=... 或
+#   PATH 含 protoc-gen-gogofast-v2 时直接 --gogofast-v2_out=...
+PLUGINS_V2 = protoc-gen-gogo protoc-gen-gofast protoc-gen-gogofast \
+	protoc-gen-gogofaster protoc-gen-gogoslick protoc-gen-gostring \
+	protoc-gen-gogotypes protoc-gen-combo protoc-gen-gocosmos
+
+.PHONY: install-v2
+install-v2:
+	@for p in $(PLUGINS_V2); do \
+		go build -o $$(go env GOPATH)/bin/$${p}-v2 ./$$p || exit 1; \
+		echo "installed $${p}-v2"; \
+	done
+
 clean:
 	go clean ./...
 

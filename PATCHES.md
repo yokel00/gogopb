@@ -17,3 +17,7 @@
    - 用途：antx skeleton 的消息路由 ID 零反射零哈希；编解码走 gogo 生成的
      Marshal/Unmarshal 直生成代码；
    - 新增依赖：twmb/murmur3、cespare/xxhash/v2。
+2. `patch: install-v2 make target`（Makefile）
+   - `make install-v2` 将全部 protoc-gen-* 插件以 `-v2` 后缀安装到
+     GOPATH/bin（如 protoc-gen-gogofast-v2），不覆盖本地已有的官方
+     命名二进制；protoc 调用：`--gogofast-v2_out=...`。
